@@ -13,7 +13,8 @@ import json, sys, tempfile, unittest
 import io
 
 # Path permite construir rutas, comprobar archivos y leer/escribir sin concatenar separadores a mano.
-from pathlib import Path
+# PureWindowsPath imita rutas de Windows (separador \) sin tocar el disco, también en macOS/Linux.
+from pathlib import Path, PureWindowsPath
 
 # Añade una ruta de importación para poder reutilizar el paquete curso y los scripts del proyecto.
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
@@ -21,6 +22,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 from curso.common import (
     ROOT,
     assert_frozen,
+    experiment_manifest,
     read_jsonl,
     validate_answer,
     validate_splits,
@@ -121,6 +123,22 @@ class Contracts(unittest.TestCase):
         )
         # Los hashes actuales coinciden con config/experimento-congelado.json.
         self.assertTrue(assert_frozen())
+
+    # Las claves del manifiesto usan siempre "/", también si el repo se clona en Windows.
+    def test_manifest_keys_are_posix_on_windows(self):
+        # Claves congeladas en config/experimento-congelado.json (escritas con "/").
+        frozen = json.loads(
+            (ROOT / "config/experimento-congelado.json").read_text(encoding="utf-8")
+        )["files"]
+        # Simula una copia en Windows: ROOT con separador \ y un hash fijo sin leer archivos.
+        with (
+            patch("curso.common.ROOT", PureWindowsPath("C:/alumno/thepower-modelos")),
+            patch("curso.common.digest", lambda path: "hash"),
+        ):
+            # Claves que calcularía experiment_manifest en ese equipo Windows.
+            keys = set(experiment_manifest()["files"])
+        # Deben coincidir con las congeladas; con "datos\train.jsonl" assert_frozen fallaría.
+        self.assertEqual(keys, set(frozen))
 
     # Introduce una familia de train en una copia temporal de test y exige rechazo.
     def test_duplicate_family_is_rejected(self):

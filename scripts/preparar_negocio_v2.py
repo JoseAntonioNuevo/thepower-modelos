@@ -271,7 +271,7 @@ def main():
         'test_uploaded':False,
     }
     (out/'protocolo.json').write_text(json.dumps(protocol,ensure_ascii=False,indent=2)+'\n')
-    hashes={str(p.relative_to(out)):hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted(out.rglob('*')) if p.is_file()}
+    hashes={p.relative_to(out).as_posix():hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted(out.rglob('*')) if p.is_file()}
     manifest={'files_sha256':hashes,'codigo_evaluador_sha256':hashlib.sha256((ROOT/'curso/negocio_v2.py').read_bytes()).hexdigest(),'splits':{k:len(v) for k,v in rows.items()},'types':{k:dict(Counter(r['tipo'] for r in v)) for k,v in rows.items()},'unique_train_targets':len({json.dumps(r['objetivo'],sort_keys=True) for r in rows['train']}),'exact_duplicate_questions':0}
     (out/'manifiesto.json').write_text(json.dumps(manifest,ensure_ascii=False,indent=2)+'\n')
     print(json.dumps(manifest,ensure_ascii=False,indent=2))

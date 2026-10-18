@@ -268,7 +268,9 @@ def experiment_manifest():
         # La plantilla de Qwen se usa siempre sin razonamiento (thinking).
         "enable_thinking": False,
         # Ruta relativa de cada archivo y su SHA-256.
-        "files": {str(p.relative_to(ROOT)): digest(p) for p in files},
+        # as_posix() escribe siempre "/" (datos/train.jsonl), también en Windows,
+        # donde str() daría "datos\train.jsonl" y no coincidiría con el manifiesto congelado.
+        "files": {p.relative_to(ROOT).as_posix(): digest(p) for p in files},
     }
 
 

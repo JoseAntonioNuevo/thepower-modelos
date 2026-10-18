@@ -370,7 +370,7 @@ y unas versiones concretos: tu ejecución tendrá sus propias cifras.
 | `… no está en el catálogo de OpenRouter` | El ID no existe. Copia el exacto de openrouter.ai/models (formato `proveedor/modelo`). |
 | `Salida no vacía; usa otro --salida…` | El entrenador protege un adaptador anterior. Usa otra carpeta. |
 | `--salida … ya existe; elige otro archivo…` | `demo.py` y los evaluadores no sobrescriben resultados y lo comprueban antes de consultar ningún modelo. Usa otro archivo. |
-| `Datos o protocolo cambiaron…` | Se tocaron datos o prompts congelados. Revisa `git diff -- datos prompts config`. En Windows, una copia descargada con saltos de línea CRLF también cambia los hashes: `.gitattributes` lo evita en copias nuevas; en una antigua, ejecuta `git add --renormalize .` y vuelve a comprobar. |
+| `Datos o protocolo cambiaron…` | Se tocaron datos o prompts congelados. Revisa `git diff -- datos prompts config`. En Windows, una copia descargada con saltos de línea CRLF también cambia los hashes: `.gitattributes` lo evita en copias nuevas; en una antigua, ejecuta `git add --renormalize .` y vuelve a comprobar. Si en Windows falla sin ningún cambio en `git diff`, actualiza la copia con `git pull`: versiones anteriores del código escribían las rutas del manifiesto con `\` y nunca coincidían con las congeladas. |
 | `adaptador_local: false` | Normal antes de entrenar. |
 | isbetter.ai no conecta | Servidor arrancado, URL acabada en `/v1` (1235 para el comparador, 1234 para LM Studio) y permiso del navegador. |
 | Entrenamiento lento o sin memoria | Comprueba el dispositivo (CUDA, MPS o CPU) y cierra otras aplicaciones. |
