@@ -1,5 +1,5 @@
 """Sigue un trabajo existente cada 45 s; conserva recibos, no crea recursos."""
-import _bootstrap  # noqa: F401
+import _bootstrap
 import argparse
 import json
 import time
@@ -11,6 +11,7 @@ from curso.remote import google_client
 
 
 def main():
+    _bootstrap.require_utf8_mode()  # curso/negocio_v2.py está congelado y lee sin encoding
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('--job',required=True)
     args=p.parse_args()
@@ -32,12 +33,12 @@ def main():
             now=datetime.now(timezone.utc)
             record=json.loads(job.model_dump_json())
             path=snapshots/(now.strftime('%Y%m%dT%H%M%S')+'.json')
-            with path.open('x') as f:json.dump(record,f,indent=2);f.write('\n')
+            with path.open('x',encoding='utf-8',newline='\n') as f:json.dump(record,f,indent=2);f.write('\n')
             signal=(record['state'],str(record.get('tuned_model')),str(record.get('error')))
             if signal!=last:
                 print(json.dumps({'observed_at_utc':now.isoformat(),'state':record['state'],'tuned_model':record.get('tuned_model'),'error':record.get('error')},indent=2),flush=True);last=signal
             if record['state'] in ('JOB_STATE_SUCCEEDED','JOB_STATE_FAILED','JOB_STATE_CANCELLED'):
-                with (ev/'estado-final.json').open('x') as f:json.dump(record,f,indent=2);f.write('\n')
+                with (ev/'estado-final.json').open('x',encoding='utf-8',newline='\n') as f:json.dump(record,f,indent=2);f.write('\n')
                 if record['state']!='JOB_STATE_SUCCEEDED':raise RuntimeError(f"El trabajo terminó en {record['state']}")
                 return
             time.sleep(45)

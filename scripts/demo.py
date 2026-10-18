@@ -127,8 +127,11 @@ def main():
         # Crea la carpeta si falta; parents/exist_ok controlan subcarpetas y rutas ya existentes.
         path.parent.mkdir(parents=True, exist_ok=True)
         # Guarda el registro como JSON legible (indent=2) y con tildes sin escapar.
+        # newline="\n": saltos LF también en Windows; el archivo es igual en cualquier sistema.
         path.write_text(
-            json.dumps(record, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+            json.dumps(record, ensure_ascii=False, indent=2) + "\n",
+            encoding="utf-8",
+            newline="\n",
         )
     # Muestra el registro completo en la terminal, se haya guardado o no.
     print(json.dumps(record, ensure_ascii=False, indent=2))

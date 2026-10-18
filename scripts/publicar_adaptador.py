@@ -116,6 +116,8 @@ def main():
         )
         + "\n",
         encoding="utf-8",
+        # Saltos LF también en Windows; el archivo es igual en cualquier sistema.
+        newline="\n",
     )
     # Resumen en la terminal: repo, commit y privacidad; nunca el token.
     print(json.dumps({"repo": args.repo, "revision": revision, "private": True}))

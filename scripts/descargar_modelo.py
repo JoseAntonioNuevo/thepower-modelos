@@ -9,6 +9,9 @@
 # Hace visible la raíz del proyecto al ejecutar un archivo desde scripts/.
 import _bootstrap  # noqa: F401
 
+# Permite leer opciones de la terminal y generar ayuda del comando.
+import argparse
+
 # Convierte entre texto JSON y diccionarios/listas Python, manteniendo respuestas como evidencia.
 import json
 
@@ -18,6 +21,8 @@ from curso.common import MODEL_ID, REVISION, assert_frozen
 
 # Verifica el protocolo y descarga únicamente los archivos permitidos de la revisión fijada.
 def main():
+    # Sin opciones propias: --help muestra la descripción y termina sin escribir nada.
+    argparse.ArgumentParser(description=__doc__).parse_args()
     # Verifica que el modelo y los hashes siguen correspondiendo al protocolo fijado.
     assert_frozen()
     # snapshot_download descarga una revisión concreta de un repositorio del Hub a la caché local.

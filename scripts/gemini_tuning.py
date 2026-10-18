@@ -220,9 +220,10 @@ def main():
             # Crea la carpeta si falta (también resultados/).
             path.mkdir(parents=True, exist_ok=True)
             # Guarda la respuesta del trabajo con la fecha UTC en el nombre del archivo.
+            # La fecha no lleva ":" (prohibido en nombres de Windows) y newline="\n" deja LF.
             (
                 path / f"job-{time.strftime('%Y%m%dT%H%M%SZ', time.gmtime())}.json"
-            ).write_text(job.model_dump_json(indent=2), encoding="utf-8")
+            ).write_text(job.model_dump_json(indent=2), encoding="utf-8", newline="\n")
             # Muestra nombre y estado del trabajo; el nombre se usa después con la acción estado.
             print(
                 json.dumps(

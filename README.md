@@ -184,15 +184,25 @@ cp .env.example .env
 ```
 
 En Windows PowerShell: `.venv\Scripts\Activate.ps1` y
-`Copy-Item .env.example .env`. Sin uv, ejecuta `python -m venv .venv`, activa
-el entorno y ejecuta `python -m pip install --require-hashes -r requirements-training.lock`.
+`Copy-Item .env.example .env`. Si PowerShell no deja activar el entorno, usa
+`.venv\Scripts\python.exe` en lugar de `python` en cada comando. Sin uv,
+ejecuta `python -m venv .venv`, activa el entorno y ejecuta
+`python -m pip install --require-hashes -r requirements-training.lock`.
 Para ejecutar solo los contratos, sin PyTorch, basta con `requirements.lock`.
+
+Los comandos largos de esta guía continúan en la línea siguiente con `\` al
+final, como en macOS y Linux. En PowerShell escríbelos en una sola línea o
+cambia cada `\` final por una comilla invertida (`` ` ``); en cmd, por `^`.
 
 La práctica local de S7 no necesita claves. Para S8, rellena en `.env` la clave
 del proveedor que vayas a usar. Los locks incluyen hashes y dependencias por
-plataforma; Linux puede descargar los paquetes CUDA de PyTorch aunque el equipo
-use CPU. La ejecución en Mac se ha comprobado; resolver paquetes para
-Windows/Linux no verifica su hardware.
+plataforma, y se instalan en Windows x64, macOS con Apple Silicon y Linux
+(x86_64 y ARM). PyTorch y cryptography no publican paquetes para Mac con Intel
+ni para Windows en ARM, así que allí los locks no se instalan. En Windows,
+PyTorch de PyPI usa solo la CPU aunque haya una GPU NVIDIA; Linux puede
+descargar los paquetes CUDA aunque el equipo use CPU. Los contratos se
+comprueban en CI con Windows, macOS y Linux; eso no verifica el hardware ni la
+velocidad de entrenamiento de tu equipo.
 
 ## S7 paso a paso: un modelo abierto en tu equipo
 
@@ -493,8 +503,8 @@ Se valora una comparación reproducible y honesta, no que gane un modelo.
 ## Trabajar con un asistente de IA
 
 Puedes abrir el repo con Claude Code, Codex, Cursor u otro asistente y
-preguntarle en lenguaje natural. El asistente lee [AGENTS.md](AGENTS.md) (también
-enlazado como `CLAUDE.md`): ahí tiene el contexto de las clases, el mapa de
+preguntarle en lenguaje natural. El asistente lee [AGENTS.md](AGENTS.md) (Claude
+Code lo carga desde `CLAUDE.md`, que lo importa): ahí tiene el contexto de las clases, el mapa de
 archivos y funciones, el contrato del experimento y cómo explicar las cosas con
 sencillez. Las respuestas a las dudas habituales están en
 [docs/preguntas-frecuentes.md](docs/preguntas-frecuentes.md).

@@ -21,6 +21,9 @@ import argparse
 # Convierte entre texto JSON y diccionarios/listas Python, manteniendo respuestas como evidencia.
 import json
 
+# Opciones del socket: en Windows se usa SO_EXCLUSIVEADDRUSE para no compartir el puerto.
+import socket
+
 # Hilos, locks y semáforos permiten atender HTTP y coordinar el modelo compartido.
 import threading
 
@@ -273,6 +276,9 @@ class ComparisonServer(ThreadingHTTPServer):
     daemon_threads = True
     # Tamaño de la cola de conexiones del socket antes de atenderlas en hilos.
     request_queue_size = 8
+    # SO_REUSEADDR en Windows deja que otro programa escuche en el mismo puerto a la vez.
+    # SO_EXCLUSIVEADDRUSE solo existe en Windows: allí se desactiva la reutilización.
+    allow_reuse_address = not hasattr(socket, "SO_EXCLUSIVEADDRUSE")
 
     # Inyecta el motor, crea los límites de concurrencia y registra el handler HTTP.
     def __init__(self, address, engine):
@@ -284,6 +290,16 @@ class ComparisonServer(ThreadingHTTPServer):
         self.inference_slots = threading.BoundedSemaphore(4)
         # Inicializa el servidor base y asigna ComparisonHandler como manejador de conexiones.
         super().__init__(address, ComparisonHandler)
+
+    # Enlaza el socket al puerto; en Windows lo reserva en exclusiva para este servidor.
+    # Así, un segundo servidor en el mismo puerto falla igual que en macOS y Linux.
+    def server_bind(self):
+        # La opción solo existe en Windows; en macOS y Linux este bloque no se ejecuta.
+        if hasattr(socket, "SO_EXCLUSIVEADDRUSE"):
+            # Se aplica antes de bind: después ya no tendría efecto.
+            self.socket.setsockopt(socket.SOL_SOCKET, socket.SO_EXCLUSIVEADDRUSE, 1)
+        # Enlaza como el servidor estándar y guarda el puerto real (útil si se pidió el 0).
+        super().server_bind()
 
     # Reserva una plaza HTTP sin bloquear; si no hay capacidad devuelve 503.
     # Una excepción al crear el hilo devuelve la plaza al semáforo.

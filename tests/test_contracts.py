@@ -292,8 +292,8 @@ class Contracts(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             # Archivo que simula un resultado anterior.
             previous = Path(tmp) / "anterior.json"
-            # Contenido conocido para comprobar después que no cambió.
-            previous.write_text("{}", encoding="utf-8")
+            # Contenido conocido para comprobar después que no cambió (UTF-8 y LF).
+            previous.write_text("{}", encoding="utf-8", newline="\n")
             # Tres líneas de comando incorrectas, como las escribiría un alumno en la terminal.
             for argv in (
                 ["demo", "--proveedor", "qwen", "--caso", "DE-99"],

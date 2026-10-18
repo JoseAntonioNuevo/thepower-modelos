@@ -83,6 +83,14 @@ python scripts/preflight.py
 
 Para entrenar, usa el lock de entrenamiento y sigue el [README](../README.md).
 
+El workflow de GitHub ejecuta esos contratos en Windows, macOS y Linux y resuelve
+el lock de entrenamiento en cada sistema sin instalarlo. `tests/test_portabilidad.py`
+fija las reglas que lo hacen posible: lecturas y escrituras en UTF-8 con saltos
+LF, rutas guardadas con `/`, nombres de archivo válidos en Windows, sin enlaces
+simbólicos, salida de consola en UTF-8 y arranque de cada script con `--help`.
+Los locks no tienen paquetes para Mac con Intel ni para Windows en ARM, porque
+PyTorch y cryptography no los publican.
+
 Estas comprobaciones no prueban CI alojada, permisos de GitHub, costes, el
 ajuste en Google Cloud, la publicación en Hugging Face, la seguridad de
 isbetter.ai ni el equipo de cada alumno. No expongas la API fuera de loopback y

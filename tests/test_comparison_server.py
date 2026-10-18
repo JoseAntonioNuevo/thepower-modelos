@@ -79,6 +79,13 @@ class ComparisonHTTP(unittest.TestCase):
             "stream": stream,
         }
 
+    # Un segundo servidor en el mismo puerto falla en vez de compartirlo, también en Windows.
+    def test_second_server_cannot_share_the_port(self):
+        # bind lanza OSError (puerto ocupado); el constructor cierra su socket antes de propagarlo.
+        with self.assertRaises(OSError):
+            # Mismo host y puerto que el servidor de la clase, que sigue escuchando.
+            ComparisonServer(("127.0.0.1", self.server.server_port), FakeEngine())
+
     # Comprueba catálogo, activación del adaptador y restricción de orígenes del navegador.
     def test_discovery_and_origin_scope(self):
         # Petición real al servidor local de prueba, con el Origin de isbetter.ai.

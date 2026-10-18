@@ -10,6 +10,9 @@
 # Hace visible la raíz del proyecto al ejecutar un archivo desde scripts/.
 import _bootstrap  # noqa: F401
 
+# Permite leer opciones de la terminal y generar ayuda del comando.
+import argparse
+
 # Convierte entre texto JSON y diccionarios/listas Python, manteniendo respuestas como evidencia.
 import json
 
@@ -325,6 +328,8 @@ def target(cat, priority):
 # Genera train, validación, test, desarrollo, IDs few-shot y manifiesto en disco.
 # Debe usarse para preparar el experimento antes de las evaluaciones.
 def main():
+    # Sin opciones propias: --help muestra la descripción y termina sin escribir nada.
+    argparse.ArgumentParser(description=__doc__).parse_args()
     # Seis prefijos fijos que producen variantes cercanas de cada situación de entrenamiento.
     prefixes = (
         "",

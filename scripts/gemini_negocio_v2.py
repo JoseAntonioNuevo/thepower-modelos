@@ -3,7 +3,7 @@
 No modifica datos, prompts, trabajo ni resultados del clasificador de S7/S8.
 Cada acción es explícita. Los archivos de recibos y resultados nunca se pisan.
 """
-import _bootstrap  # noqa: F401
+import _bootstrap
 import argparse
 import json
 import math
@@ -21,7 +21,7 @@ EVIDENCE=ROOT/'material/evidencias/s8-gemini-negocio-v2-20261014'
 
 def save_new(path,obj):
     path=Path(path);path.parent.mkdir(parents=True,exist_ok=True)
-    with path.open('x') as f:json.dump(obj,f,ensure_ascii=False,indent=2);f.write('\n')
+    with path.open('x',encoding='utf-8',newline='\n') as f:json.dump(obj,f,ensure_ascii=False,indent=2);f.write('\n')
 
 
 def summary(rows):
@@ -38,6 +38,7 @@ def summary(rows):
 
 
 def main():
+    _bootstrap.require_utf8_mode()  # curso/negocio_v2.py está congelado y lee sin encoding
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('accion',choices=['comprobar','contar-tokens','subir-datos','crear','estado','checkpoints','evaluar','resumir'])
     p.add_argument('--datos',type=Path,default=DATA)
@@ -50,8 +51,8 @@ def main():
     p.add_argument('--presupuesto-usd',type=float)
     args=p.parse_args()
     manifest=frozen(args.datos)
-    protocol=json.loads((args.datos/'protocolo.json').read_text())
-    catalog=json.loads((args.datos/'catalogo.json').read_text())
+    protocol=json.loads((args.datos/'protocolo.json').read_text(encoding='utf-8'))
+    catalog=json.loads((args.datos/'catalogo.json').read_text(encoding='utf-8'))
     ids={x['id'] for x in catalog['productos']}
     ev=args.evidencias;ev.mkdir(parents=True,exist_ok=True)
     if args.accion=='comprobar':
@@ -84,14 +85,14 @@ def main():
         model=args.modelo or protocol['base_model']
         if args.condicion!='ajustado_sin_catalogo' and model!=protocol['base_model']:p.error('La base del experimento está fijada en el protocolo')
         if args.split=='test' and args.condicion=='ajustado_sin_catalogo':
-            selected=json.loads((ev/'seleccion-checkpoint.json').read_text())
+            selected=json.loads((ev/'seleccion-checkpoint.json').read_text(encoding='utf-8'))
             if model!=selected['endpoint']:p.error('Test usa el checkpoint registrado antes de abrirlo')
         with_catalog=args.condicion=='base_con_catalogo_control'
         rows=read_jsonl(args.datos/f'{args.split}.jsonl')
         args.salida.parent.mkdir(parents=True,exist_ok=True)
         predictor=Predictor()
         try:
-            with args.salida.open('x') as f:
+            with args.salida.open('x',encoding='utf-8',newline='\n') as f:
                 for row in rows:
                     try:result=predictor.predict(row['pregunta'],model,with_catalog,args.datos);error=None
                     except Exception as exc:result={'respuesta_original':None,'latencia_s':None,'input_tokens':None,'output_tokens':None,'model':model};error=f'{type(exc).__name__}: {exc}'
@@ -112,7 +113,7 @@ def main():
         estimate['combined_estimated_upper_usd']=estimate['training_usd_upper_at_3_per_mtok']+0.5+protocol['previous_estimated_spend_usd']
         save_new(ev/'presupuesto-previo.json',estimate);print(json.dumps(estimate,indent=2));return
     if args.presupuesto_usd!=protocol['authorized_budget_usd']:p.error('Usa el presupuesto explícito del protocolo: 5 USD acumulados')
-    budget=json.loads((ev/'presupuesto-previo.json').read_text())
+    budget=json.loads((ev/'presupuesto-previo.json').read_text(encoding='utf-8'))
     if budget['combined_estimated_upper_usd']>args.presupuesto_usd:raise ValueError('Estimación fuera del presupuesto; no se sube ni crea un job')
     if args.accion=='subir-datos':
         import google.auth
@@ -137,7 +138,7 @@ def main():
         return
     if args.accion=='crear':
         from google.genai import types
-        uploaded=json.loads((ev/'datos-subidos.json').read_text())
+        uploaded=json.loads((ev/'datos-subidos.json').read_text(encoding='utf-8'))
         for row in uploaded['objects']:
             split=Path(row['object']).stem
             if row['sha256']!=sha(args.datos/'gemini'/f'{split}.jsonl'):raise ValueError('Subida y manifiesto no coinciden')

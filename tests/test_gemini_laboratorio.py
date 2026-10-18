@@ -173,7 +173,7 @@ class LaboratoryTests(unittest.TestCase):
         self.seed_finished()
         job = self.job()
         job["tuned_model"]["checkpoints"][0]["checkpoint_id"] = "../../otra-ruta"
-        (self.run / "estado-final.json").write_text(json.dumps(job))
+        (self.run / "estado-final.json").write_text(json.dumps(job), encoding="utf-8", newline="\n")
         with self.assertRaisesRegex(ValueError, "ID de checkpoint"):
             lab.candidates(self.run, self.cfg)
 
@@ -240,7 +240,7 @@ class LaboratoryTests(unittest.TestCase):
         self.assertEqual(result["casos"], 48)
         self.assertEqual(result["errores_api"], 48)
         path = lab.result_path(self.run, "ajustado_sin_catalogo", "test-precios")
-        self.assertNotIn("secreto-que-no-debe-guardarse", path.read_text())
+        self.assertNotIn("secreto-que-no-debe-guardarse", path.read_text(encoding="utf-8"))
         self.assertEqual(result["tokens_entrada"], None)
 
     def test_test_cannot_open_before_selection(self):

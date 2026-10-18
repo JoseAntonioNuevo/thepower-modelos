@@ -632,7 +632,7 @@ Puedes copiar este texto y completar el paso y error **sin secretos**:
 Puedes pedir «explícame ADC», «por qué hay roles distintos para mí y Google»,
 «qué contiene una fila JSONL», «qué hace `tuning_config`» o «cómo interpretar el
 informe». La IA debe localizar funciones y argumentos reales, no trasladar los
-comandos de Nébula Hogar a este ejercicio. El archivo `CLAUDE.md` enlaza a
+comandos de Nébula Hogar a este ejercicio. El archivo `CLAUDE.md` importa
 `AGENTS.md`, de modo que comparte el mismo mapa de ayuda.
 
 ## Fuentes y versión

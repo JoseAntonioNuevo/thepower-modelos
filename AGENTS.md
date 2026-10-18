@@ -10,7 +10,8 @@ Es independiente de `1-langGraph`, `kanban` y otros proyectos del curso.
 
 Sigue la petición del alumno y la jerarquía de instrucciones de tu plataforma.
 Estas indicaciones aportan el mapa del proyecto, sus contratos y comprobaciones.
-`CLAUDE.md` es un enlace relativo a este archivo, no una copia independiente.
+`CLAUDE.md` importa este archivo con `@AGENTS.md`; es un archivo normal para que
+funcione también en Windows, no una copia independiente.
 
 ## Contexto de las clases
 
@@ -64,7 +65,7 @@ condiciones y entrega. README, ejercicio y notas S8 enlazan a la misma guía.
   mismo destino/acción no necesita repetirse. No pidas claves ni muestres `.env`.
 - La sección 16 contiene un prompt de ayuda para alumnos. Usa el mismo documento
   como referencia canónica y actualízalo si cambia la receta; evita duplicar otra
-  guía completa en las notas. `CLAUDE.md` debe seguir como enlace relativo aquí.
+  guía completa en las notas. `CLAUDE.md` debe seguir importando este archivo.
 
 El alumno suele preguntar «¿cómo hago…?», «¿qué hace esto?» o «¿por qué falla?».
 Responde de forma sencilla y comprobable:
@@ -132,7 +133,8 @@ claves.
 | Qué hay que entregar | `docs/ejercicio.md` |
 | Cómo publicar un adaptador en Hugging Face | `scripts/publicar_adaptador.py:main`, `docs/modelos-remotos.md` |
 | Límites HTTP, JSON y CSV | `SECURITY.md`, `curso/http.py`, `scripts/resumir.py:csv_text`, `tests/test_output_security.py` |
-| Importaciones, tests y CI | `scripts/_bootstrap.py`, `tests/`, `.github/workflows/checks.yml`, `docs/publicacion.md` |
+| Importaciones, tests y CI | `scripts/_bootstrap.py`, `tests/`, `.github/workflows/checks.yml` (Windows, macOS y Linux), `docs/publicacion.md` |
+| Portabilidad Windows/macOS/Linux (UTF-8, LF, rutas, puertos) | `tests/test_portabilidad.py`, `scripts/_bootstrap.py:require_utf8_mode`, `scripts/servir_comparacion.py:ComparisonServer.server_bind`, `.gitattributes` |
 
 ## Cómo explicar el código
 
@@ -228,11 +230,12 @@ sin secretos. Pide solo la información que falte; inspecciona lo disponible.
 | No hay modelo, descarga falla o modo offline falla | Revisión/cache y primera descarga con red. Offline necesita los archivos ya disponibles; descargar no entrena ni consulta. |
 | `adaptador_local: false` o faltan archivos PEFT | Normal antes de entrenar; confirma `--adaptador`, carpeta y `adapter_config.json`. No inventes un adaptador ni asumas que viene en Git. |
 | `Salida no vacía` o archivo de resultados existente | Conserva lo anterior y usa una ruta nueva con `--salida`. No borres artefactos para quitar el error. |
-| `Datos o protocolo cambiaron` | Revisa `git diff -- datos prompts config`, variables públicas de modelo/revisión y `assert_frozen`. En Windows, comprueba saltos de línea CRLF (`git ls-files --eol`); `.gitattributes` fija LF. Explica la diferencia; no cambies hashes a ciegas. |
+| `Datos o protocolo cambiaron` | Revisa `git diff -- datos prompts config`, variables públicas de modelo/revisión y `assert_frozen`. En Windows, comprueba saltos de línea CRLF (`git ls-files --eol`); `.gitattributes` fija LF. Sin diferencias, una copia anterior al arreglo de rutas necesita `git pull`. Explica la diferencia; no cambies hashes a ciegas. |
 | Falta memoria o entrenamiento lento | Dispositivo elegido en `load_qwen`, proceso activo y recursos disponibles. CPU puede ser lenta; no prometas los tiempos de referencia ni cambies receta/modelo sin identificar otra variante. |
 | No hay GPU o laboratorio para completar la ejecución | Consulta las modalidades de `docs/ejercicio.md`. Ayuda a preparar código/datos/configuración y deja las métricas no obtenidas pendientes; no contrates recursos ni inventes entrenamiento para completar la entrega. |
 | Respuesta inválida o LoRA no mejora | Reglas, salida original, `validate_answer` y métricas separadas. Un error es resultado del experimento; no repares ni ajustes con test. |
 | isbetter no conecta | Servidor propio en 1235 frente a LM Studio en 1234, URL `/v1`, catálogo y `/health`, Host/Origin y permiso del navegador. No desactives controles ni abras el servidor a la red. |
+| Comando falla en PowerShell/cmd | Las órdenes de la documentación parten líneas con `\` (macOS/Linux): en PowerShell una sola línea o `` ` ``; en cmd `^`. Sin activar `.venv`, usar `.venv\Scripts\python.exe`. Los scripts `*_negocio_v2.py` piden `python -X utf8` si la codificación local no es UTF-8. |
 | Un proveedor remoto devuelve error | `python scripts/preflight.py` (ruta y credenciales, sin claves), ID del modelo en esa ruta, estado HTTP, permisos/cuota/saldo y documentación vigente. Un 400 suele ser un parámetro no admitido: revisa `LLM_TEMPERATURE`/`LLM_EXTRA_BODY`. No crees otro job, cambies proveedor o amplíes gasto para ocultarlo. |
 
 La API propia escucha en `127.0.0.1`, publica `qwen-original` y

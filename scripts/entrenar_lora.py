@@ -297,8 +297,11 @@ def main():
         "coste_metodo": "Entrenamiento local; energía/hardware no medidos",
     }
     # Escribe el registro legible junto al adaptador, separado del archivo binario de pesos.
+    # newline="\n": saltos LF también en Windows; el archivo es igual en cualquier sistema.
     (output / "entrenamiento.json").write_text(
-        json.dumps(receipt, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+        json.dumps(receipt, ensure_ascii=False, indent=2) + "\n",
+        encoding="utf-8",
+        newline="\n",
     )
     # Resumen breve en la terminal: carpeta del adaptador, duración y dispositivo.
     print(

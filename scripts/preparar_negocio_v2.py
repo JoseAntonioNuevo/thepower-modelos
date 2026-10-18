@@ -231,8 +231,8 @@ def main():
     out=args.salida
     if (out/'manifiesto.json').exists():
         parser.error('El experimento ya está congelado; no se sobrescribe. Usa otra salida.')
-    source=json.loads((DATA/'catalogo.json').read_text())
-    prompt=(DATA/'prompt.txt').read_text().strip()
+    source=json.loads((DATA/'catalogo.json').read_text(encoding='utf-8'))
+    prompt=(DATA/'prompt.txt').read_text(encoding='utf-8').strip()
     rows=build_rows(source)
     all_questions=[]
     for split,cases in rows.items():
@@ -243,8 +243,8 @@ def main():
     if duplicates:raise ValueError(f'Preguntas duplicadas: {duplicates}')
     out.mkdir(parents=True,exist_ok=True)
     if out!=DATA:
-        (out/'catalogo.json').write_text(json.dumps(source,ensure_ascii=False,indent=2)+'\n')
-        (out/'prompt.txt').write_text(prompt+'\n')
+        (out/'catalogo.json').write_text(json.dumps(source,ensure_ascii=False,indent=2)+'\n',encoding='utf-8',newline='\n')
+        (out/'prompt.txt').write_text(prompt+'\n',encoding='utf-8',newline='\n')
     for split,cases in rows.items():
         write_jsonl(out/f'{split}.jsonl',cases)
         if split in ('train','validacion'):
@@ -270,10 +270,10 @@ def main():
         'authorized_budget_usd':5,'previous_estimated_spend_usd':0.3867564,
         'test_uploaded':False,
     }
-    (out/'protocolo.json').write_text(json.dumps(protocol,ensure_ascii=False,indent=2)+'\n')
+    (out/'protocolo.json').write_text(json.dumps(protocol,ensure_ascii=False,indent=2)+'\n',encoding='utf-8',newline='\n')
     hashes={p.relative_to(out).as_posix():hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted(out.rglob('*')) if p.is_file()}
     manifest={'files_sha256':hashes,'codigo_evaluador_sha256':hashlib.sha256((ROOT/'curso/negocio_v2.py').read_bytes()).hexdigest(),'splits':{k:len(v) for k,v in rows.items()},'types':{k:dict(Counter(r['tipo'] for r in v)) for k,v in rows.items()},'unique_train_targets':len({json.dumps(r['objetivo'],sort_keys=True) for r in rows['train']}),'exact_duplicate_questions':0}
-    (out/'manifiesto.json').write_text(json.dumps(manifest,ensure_ascii=False,indent=2)+'\n')
+    (out/'manifiesto.json').write_text(json.dumps(manifest,ensure_ascii=False,indent=2)+'\n',encoding='utf-8',newline='\n')
     print(json.dumps(manifest,ensure_ascii=False,indent=2))
 
 

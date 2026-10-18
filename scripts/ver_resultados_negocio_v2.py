@@ -1,5 +1,5 @@
 """Genera un visor local de respuestas reales guardadas; no llama a modelos."""
-import _bootstrap  # noqa: F401
+import _bootstrap
 import argparse
 import json
 from datetime import datetime,timezone
@@ -11,6 +11,7 @@ from gemini_negocio_v2 import summary
 
 
 def main():
+    _bootstrap.require_utf8_mode()  # curso/negocio_v2.py está congelado y lee sin encoding
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('--split',choices=['validacion','test'],default='test')
     p.add_argument('--caso',choices=['amplio','precios','precios-por-nombre'],default='amplio')
@@ -25,7 +26,7 @@ def main():
         paths=[ev/'test'/f'{c}.jsonl' for c in ('base_sin_catalogo','ajustado_sin_catalogo','base_con_catalogo_control')]
         cases=read_jsonl(DATA/'test.jsonl')
     else:
-        selected=json.loads((ev/'seleccion-checkpoint.json').read_text()) if (ev/'seleccion-checkpoint.json').exists() else None
+        selected=json.loads((ev/'seleccion-checkpoint.json').read_text(encoding='utf-8')) if (ev/'seleccion-checkpoint.json').exists() else None
         paths=[ev/'validacion/base.jsonl',ev/'validacion'/f"checkpoint-{selected['checkpoint_id']}.jsonl" if selected else None,ev/'validacion/base-con-catalogo.jsonl']
         cases=read_jsonl(DATA/'validacion.jsonl')
     labels=['Base sin catálogo','Ajustado sin catálogo','Base con catálogo · control']
@@ -34,7 +35,7 @@ def main():
         rows=calibrated_rows(read_jsonl(path)) if path and path.exists() else []
         series.append({'label':label,'summary':summary(rows) if rows else None,'records':{r['id']:r for r in rows}})
     snapshots=sorted((ev/'seguimiento').glob('*.json'))
-    state=json.loads((ev/'estado-final.json').read_text()) if (ev/'estado-final.json').exists() else json.loads(snapshots[-1].read_text())
+    state=json.loads((ev/'estado-final.json').read_text(encoding='utf-8')) if (ev/'estado-final.json').exists() else json.loads(snapshots[-1].read_text(encoding='utf-8'))
     data={'split':args.split if args.caso=='amplio' else args.caso,'generated_at_utc':datetime.now(timezone.utc).isoformat(),'job_state':state['state'],'cases':cases,'series':series}
     encoded=json.dumps(data,ensure_ascii=False).replace('<','\\u003c')
     template=r'''<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Nébula Hogar · resultados reales</title>
@@ -53,7 +54,7 @@ $('footer').textContent='Captura del informe local: '+d.generated_at_utc+' · Es
 </script></html>'''
     out=ev/'visor';out.mkdir(exist_ok=True)
     path=out/f'{args.split if args.caso=="amplio" else args.caso}.html'
-    path.write_text(template.replace('__DATA__',encoded))
+    path.write_text(template.replace('__DATA__',encoded),encoding='utf-8',newline='\n')
     print(path)
 
 

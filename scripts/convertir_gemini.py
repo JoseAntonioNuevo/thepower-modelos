@@ -7,6 +7,9 @@
 # Hace visible la raíz del proyecto al ejecutar un archivo desde scripts/.
 import _bootstrap  # noqa: F401
 
+# Permite leer opciones de la terminal y generar ayuda del comando.
+import argparse
+
 # Convierte entre texto JSON y diccionarios/listas Python, manteniendo respuestas como evidencia.
 import json
 
@@ -19,6 +22,10 @@ from curso.remote import gemini_record
 
 # Escribe el JSONL convertido de cada partición y su correspondencia de IDs.
 def main():
+    # Sin opciones propias: --help muestra la descripción y termina sin escribir nada.
+    argparse.ArgumentParser(
+        description="Convierte train, validación y test de S7 al JSONL de Gemini; no sube datos."
+    ).parse_args()
     # Comprueba integridad antes de convertir.
     assert_frozen()
     # Por partición: IDs en el orden de las líneas convertidas y hash del archivo.

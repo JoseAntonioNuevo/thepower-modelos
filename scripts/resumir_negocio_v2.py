@@ -1,5 +1,6 @@
 """Informe de tres condiciones sobre un test nuevo, sin reparar respuestas."""
-import _bootstrap  # noqa: F401
+import _bootstrap
+import argparse
 import json
 import math
 from collections import Counter
@@ -11,11 +12,13 @@ from gemini_negocio_v2 import save_new,summary
 
 
 def main():
+    _bootstrap.require_utf8_mode()  # curso/negocio_v2.py está congelado y lee sin encoding
+    argparse.ArgumentParser(description=__doc__).parse_args()
     frozen()
     registry=verify_registry()
     ev=ROOT/'material/evidencias/s8-gemini-negocio-v2-20261014'
-    protocol=json.loads((DATA/'protocolo.json').read_text())
-    selection=json.loads((ev/'seleccion-checkpoint.json').read_text())
+    protocol=json.loads((DATA/'protocolo.json').read_text(encoding='utf-8'))
+    selection=json.loads((ev/'seleccion-checkpoint.json').read_text(encoding='utf-8'))
     expected=[r['id'] for r in read_jsonl(DATA/'test.jsonl')]
     conditions=protocol['conditions']
     rows={condition:read_jsonl(ev/'test'/f'{condition}.jsonl') for condition in conditions}
@@ -46,7 +49,7 @@ def main():
     for key,s in totals.items():lines.append(f"| {key} | {s['casos_completos']}/{s['casos']} | {s['json_valido']} | {s['esquema_valido']} | {s['errores_api']} |")
     lines+=['',f'Ventaja del ajustado sobre base sin catálogo: {gain:.2f} puntos. McNemar exacto bilateral: p={p_value:.8g}.',f"Criterio automático predefinido alcanzado: **{'sí' if achieved else 'no'}**.",'','La comparación principal mide conocimiento estático aprendido sin contexto de catálogo. El control recibe todos los datos como contexto. La cobertura automática no prueba veracidad total; la revisión de contenido se guarda aparte.','', '## Resultados por tipo','','| Tipo | Base | Ajustado | Base con catálogo |','|---|---:|---:|---:|']
     for kind,counts in by_type.items():lines.append('| '+kind+' | '+' | '.join(f"{counts[key]['correct']}/{counts[key]['n']}" for key in conditions)+' |')
-    with (ev/'comparacion.md').open('x') as f:f.write('\n'.join(lines)+'\n')
+    with (ev/'comparacion.md').open('x',encoding='utf-8',newline='\n') as f:f.write('\n'.join(lines)+'\n')
     print(json.dumps(report,ensure_ascii=False,indent=2))
 
 

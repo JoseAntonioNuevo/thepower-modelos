@@ -146,12 +146,17 @@ def main():
         # Detiene el informe: no se mezclan protocolos distintos en una tabla.
         raise ValueError("Lotes con distintos datos/protocolo")
     # resultados.json: todos los registros con su respuesta original, sin reparar.
+    # newline="\n": saltos LF también en Windows; el archivo es igual en cualquier sistema.
     (output / "resultados.json").write_text(
-        json.dumps(records, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+        json.dumps(records, ensure_ascii=False, indent=2) + "\n",
+        encoding="utf-8",
+        newline="\n",
     )
-    # resumen.json: métricas por condición, incluidas las pendientes.
+    # resumen.json: métricas por condición, incluidas las pendientes (también en LF).
     (output / "resumen.json").write_text(
-        json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+        json.dumps(report, ensure_ascii=False, indent=2) + "\n",
+        encoding="utf-8",
+        newline="\n",
     )
     # Columnas del CSV, separando metadatos, respuesta original y banderas del validador.
     fields = [
@@ -257,8 +262,10 @@ def main():
         "Las filas sin ejecución permanecen pendientes. remoto_basico y gemini_openrouter_demo",
         "son condiciones adicionales; no sustituyen la pareja Google base/ajustado.",
     ]
-    # comparacion.md: tabla Markdown lista para la entrega.
-    (output / "comparacion.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    # comparacion.md: tabla Markdown lista para la entrega, en UTF-8 y con saltos LF.
+    (output / "comparacion.md").write_text(
+        "\n".join(lines) + "\n", encoding="utf-8", newline="\n"
+    )
     # Imprime el resumen por condición en la terminal.
     print(json.dumps(report))
 
